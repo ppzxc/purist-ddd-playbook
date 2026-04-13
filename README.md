@@ -2,7 +2,7 @@
 
 ![Java 25](https://img.shields.io/badge/Java-25_LTS-007396?logo=openjdk)
 ![Spring Boot 4](https://img.shields.io/badge/Spring_Boot-4.0.x-6DB33F?logo=springboot)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Java 25 + Spring Boot 4 환경에서 **순수주의 DDD/헥사고날/CQRS**를 적용하기 위한 엔지니어링 가이드라인 시리즈.
 
