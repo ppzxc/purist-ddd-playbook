@@ -183,7 +183,7 @@ jobs:
 ### 3.3 Gradle 설정
 
 ```kotlin
-// build.gradle.kts — configureByLabel("boot") 내부
+// build-logic/conventions/src/main/kotlin/spring-boot-app-conventions.gradle.kts 내부
 plugins {
     alias(libs.plugins.com.google.cloud.tools.jib)
 }
@@ -434,7 +434,7 @@ jobs:
 
 | 문서 | 참조 시점 |
 |------|-----------|
-| **Part 4 — Spring Modulith & 프로젝트 인프라** | Gradle 설정, linecorp recipe, libs.versions.toml |
+| **Part 4 — Spring Modulith & 프로젝트 인프라** | Gradle 설정, build-logic, libs.versions.toml |
 | **Part 8 — Testing Cookbook** | 테스트 작성법 |
 | **Part 9 — Harness Engineering** | 5중 방어선, 품질 도구 설정, CI 게이트 상세 |
 | **Part 10 — Observability** | OpenTelemetry, Docker Compose, 환경별 관측성 |
@@ -446,3 +446,4 @@ jobs:
 | 버전 | 날짜 | 변경 내용 |
 |------|------|-----------|
 | **v1.0** | **2026-04-12** | **초안. [1] §1 CI vs CD 경계 — Part 9와의 관계, 전체 흐름. [2] §2 CI 파이프라인 — GitHub Actions 5단계 Gate 전체 YAML, Gradle 캐싱. [3] §3 컨테이너 이미지 — Jib vs Buildpacks vs Dockerfile 비교, Jib 채택 근거, Gradle 설정, CD 워크플로우. [4] §4 보안 스캐닝 — OWASP Dependency Check(CVSS 7.0 게이트), CycloneDX SBOM. [5] §5 배포 전략 비교(Rolling/Blue-Green/Canary), Flyway Backward Compatible DDL 패턴. [6] §6 환경 관리 — local/dev/staging/production, 설정 분리, GitHub Environments. [7] §7 릴리스 관리 — Semantic Versioning, Git 태깅, 변경 로그 자동화.** |
+| **v1.0.1** | **2026-05-07** | **Part 4 build-logic 전환에 따른 cross-ref 및 inline 코드 주석 갱신 (§3.3, cross-ref 표).** |

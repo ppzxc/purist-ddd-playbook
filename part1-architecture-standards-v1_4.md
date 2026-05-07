@@ -2,7 +2,7 @@
 
 > 프로젝트 구조, 규칙, 네이밍, 검증, 테스트, 워크플로우 — "우리는 이렇게 한다"
 
-**Version: v1.3**
+**Version: v1.4**
 
 **"모든 규칙은 한 곳에. 개념은 각 Part에."**
 
@@ -56,7 +56,8 @@ spring-vibe-boilerplate/
 ├── config/checkstyle/checkstyle.xml                       ← Checkstyle 규칙 (Part 9 §5.1)
 ├── rewrite.yml                                            ← OpenRewrite 레시피 (Part 9 §5.3)
 ├── lefthook.yml                                           ← Git Hooks (Part 9 §2)
-├── build.gradle.kts                                       ← linecorp recipe 라벨 기반 설정 (Part 4 §5)
+├── build.gradle.kts                                       ← convention plugin 기반 설정 (Part 4 §5)
+├── build-logic/                                           ← convention plugins (Part 4 §5)
 └── settings.gradle.kts                                    ← 커스텀 module() 함수 (Part 4 §4)
 ```
 
@@ -82,19 +83,19 @@ boilerplate-shared-event      ← Published Language
 
 ### 1.2 모듈 유형
 
-| 유형 | 모듈명 패턴 | 역할 | 라벨 |
+| 유형 | 모듈명 패턴 | 역할 | convention plugin |
 |------|-----------|------|------|
-| **Domain** | `boilerplate-{bc}-domain` | 순수 Java. Entity, VO, Event, Exception | `java`, `coverage-gate` |
-| **Application** | `boilerplate-{bc}-application` | Port, Service, DTO. domain만 의존 | `java`, `coverage-gate` |
-| **Configuration** | `boilerplate-{bc}-configuration` | Bean 등록, TX 프록시, EventTranslator | `java`, `spring` |
-| **Adapter Input API** | `boilerplate-{bc}-adapter-input-api` | REST Controller | `java`, `spring`, `mapstruct` |
-| **Adapter Input Event** | `boilerplate-{bc}-adapter-input-event` | `@ApplicationModuleListener` 이벤트 수신 | `java`, `spring` |
-| **Adapter Input WS** | `boilerplate-{bc}-adapter-input-ws` | WebSocket (필요 시) | `java`, `spring` |
-| **Adapter Output Persist** | `boilerplate-{bc}-adapter-output-persist` | jOOQ, Flyway | `java`, `spring`, `jooq`, `mapstruct` |
-| **Adapter Output Cache** | `boilerplate-{bc}-adapter-output-cache` | Caffeine (필요 시) | `java`, `spring` |
-| **Adapter Output External** | `boilerplate-{bc}-adapter-output-external` | 외부 API 클라이언트 (필요 시) | `java`, `spring` |
-| **Boot API** | `boilerplate-boot-api` | `@Modulithic`, BootJar, 전체 조립 | `java`, `spring`, `boot` |
-| **Shared Event** | `boilerplate-shared-event` | Integration Event (Published Language) | `java` |
+| **Domain** | `boilerplate-{bc}-domain` | 순수 Java. Entity, VO, Event, Exception | `java-conventions`, `coverage-gate-conventions` |
+| **Application** | `boilerplate-{bc}-application` | Port, Service, DTO. domain만 의존 | `java-conventions`, `coverage-gate-conventions` |
+| **Configuration** | `boilerplate-{bc}-configuration` | Bean 등록, TX 프록시, EventTranslator | `spring-conventions` |
+| **Adapter Input API** | `boilerplate-{bc}-adapter-input-api` | REST Controller | `spring-conventions`, `mapstruct-conventions` |
+| **Adapter Input Event** | `boilerplate-{bc}-adapter-input-event` | `@ApplicationModuleListener` 이벤트 수신 | `spring-conventions` |
+| **Adapter Input WS** | `boilerplate-{bc}-adapter-input-ws` | WebSocket (필요 시) | `spring-conventions` |
+| **Adapter Output Persist** | `boilerplate-{bc}-adapter-output-persist` | jOOQ, Flyway | `spring-conventions`, `jooq-conventions`, `mapstruct-conventions` |
+| **Adapter Output Cache** | `boilerplate-{bc}-adapter-output-cache` | Caffeine (필요 시) | `spring-conventions` |
+| **Adapter Output External** | `boilerplate-{bc}-adapter-output-external` | 외부 API 클라이언트 (필요 시) | `spring-conventions` |
+| **Boot API** | `boilerplate-boot-api` | `@Modulithic`, BootJar, 전체 조립 | `spring-boot-app-conventions` |
+| **Shared Event** | `boilerplate-shared-event` | Integration Event (Published Language) | `java-conventions` |
 
 > **모든 BC가 모든 어댑터를 가질 필요는 없다.** BC의 역할에 맞게 선택한다. 단, **Aggregate Root가 2개 이상인 BC는 `adapter-input-event`가 필수**이다 — 같은 BC 내 다른 Aggregate의 Domain Event를 수신하여 별도 TX로 처리해야 하기 때문이다 (A-9: 1 TX = 1 Aggregate). 다른 BC의 Integration Event를 수신하는 경우에도 필요하다.
 
@@ -102,7 +103,7 @@ boilerplate-shared-event      ← Published Language
 
 > **하이브리드**: Gradle 멀티모듈(컴파일 타임 격리) + Spring Modulith(이벤트 기반 BC 간 통신). `boilerplate-boot-api`는 `@Modulithic`으로 선언되며, Outbox는 Modulith Event Publication Registry를 사용한다. `configuration` 모듈의 EventTranslator가 Domain Event → Integration Event 변환을 담당한다.
 
-> **빌드 시스템**: linecorp `build-recipe-plugin`의 라벨 기반 일괄 설정. 모듈별 `build.gradle.kts`에는 라벨 태깅만. settings.gradle.kts, 라벨 정의, 버전 카탈로그 상세는 **Part 4 §4-6** 참조.
+> **빌드 시스템**: Gradle 공식 `build-logic` (Convention Plugins). 모듈별 `build.gradle.kts`에는 convention plugin만 적용. settings.gradle.kts, convention plugin 정의, 버전 카탈로그 상세는 **Part 4 §4-6** 참조.
 
 ---
 
@@ -470,7 +471,7 @@ Aggregate가 확립된 이후 새로운 UseCase를 추가할 때:
 | **Part 0 — Series Index** | 시리즈 전체 목차, 기술 스택 전제 조건 |
 | **Part 2 — DDD** | 전략/전술 설계, 안티패턴, 판단 규칙 |
 | **Part 3 — Hexagonal Architecture** | Port/Adapter, 매핑, TX 패턴 |
-| **Part 4 — Spring Modulith & 프로젝트 인프라** | settings.gradle.kts, linecorp recipe, 버전 카탈로그, Event Publication |
+| **Part 4 — Spring Modulith & 프로젝트 인프라** | settings.gradle.kts, build-logic, 버전 카탈로그, Event Publication |
 | **Part 5 — CQRS** | Command/Query, 이벤트, Outbox |
 | **Part 6 — AI Coding Playbook** | 스캐폴딩, 자기검증, CLAUDE.md |
 | **Part 7 — Reference Implementation** | 전체 동작 코드 (정본), UUIDv7 구현 |
@@ -490,3 +491,4 @@ Aggregate가 확립된 이후 새로운 UseCase를 추가할 때:
 | **v1.1** | **2026-04-11** | **재구성. [1] §2에 D+A+AD+T 35개 규칙 통합. [2] 각 규칙에 '업계 분류' 컬럼 추가. [3] 15대 헌법을 §2.5 요약 매핑으로 축약. [4] D-10, D-11 blockquote를 테이블 밖으로 분리.** |
 | **v1.2** | **2026-04-12** | **실제 프로젝트 기준 갱신. §1 프로젝트 구조를 8모듈 플랫 구조로 변경. linecorp recipe 참조 추가.** |
 | **v1.3** | **2026-04-12** | **전체 점검 17건 수정. [E-1] 규칙 수 35로 통일(§2 제목·§2.5·변경이력). [E-2] A-4 blockquote를 Application 테이블 밖으로 이동(테이블 깨짐 수정). [E-3] 모듈 수 8→9개. [E-4] 3중→5중 방어선(Part 9 v1.2 반영). [E-5] §1.1~1.5 빈 스텁 삭제→Part 4 참조 한 줄로 대체. [E-6] 트리 정렬 수정. [E-7] 루트 경로 `io.github.ppzxc.boilerplate/`→`spring-vibe-boilerplate/`. [C-1] §2 제목에 규칙 분류별 수 명시. [C-2] §9 테스트를 Part 8·9 참조로 축약. [C-3] UUIDv7 코드 40줄→Part 7 참조로 축약. [O-1] §3·§4 교체(ID전략→네이밍 순서). [O-3] §8·§9 교체(워크플로우→테스트 순서). [P-1] 트리를 실제 중첩 구조(`boilerplate/boilerplate-*/`)로 변경.** |
+| **v1.4** | **2026-05-07** | **build-logic 전환 반영. [1] §1 프로젝트 트리 build-logic/ 추가. [2] §1.2 모듈 유형 표 컬럼 "라벨" → "convention plugin", 값 갱신. [3] §1.3 빌드 시스템 설명 build-logic으로 변경. [4] cross-ref 표 갱신.** |

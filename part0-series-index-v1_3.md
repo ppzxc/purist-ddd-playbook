@@ -2,7 +2,7 @@
 
 > 시리즈 총목차, 기술 스택 전제, 문서 구조, 정본 매핑
 
-**Version: v1.2**
+**Version: v1.3**
 
 ---
 
@@ -109,7 +109,7 @@ Part 10 (Observability) → Part 11 (CI/CD)
 |------|------|------|------|
 | **2** | **Domain-Driven Design** | v3.0 | ✅ |
 | **3** | **Hexagonal Architecture** | v5.0 | ✅ |
-| **4** | **Spring Modulith & 프로젝트 인프라** | v4.2 | ✅ |
+| **4** | **Spring Modulith & 프로젝트 인프라** | v4.4 | ✅ |
 | **5** | **CQRS** | v9.0 | ✅ |
 
 ### AI & 구현 (AI & Implementation)
@@ -280,7 +280,7 @@ claude plugin add obra/superpowers
 | 6 | 매핑 전략 (4종, 업계 비교) |
 | 7 | TX 관리 패턴 (Configuration 프록시, 업계 비교) |
 
-### Part 4 — Spring Modulith & 프로젝트 인프라 (v4.2)
+### Part 4 — Spring Modulith & 프로젝트 인프라 (v4.4)
 
 > Modulith 전용. 하이브리드 전략, 이벤트 발행/수신, 조립, 전환 경로.
 
@@ -288,7 +288,7 @@ claude plugin add obra/superpowers
 |---|------|
 | 1-3 | Modulith 개요, Modulith vs 멀티모듈 비교, 하이브리드 전략 |
 | 4 | 프로젝트 구조 & 모듈 등록 (settings.gradle.kts, 커스텀 module()) |
-| 5 | 빌드 시스템 — linecorp recipe (라벨 기반 일괄 설정) |
+| 5 | 빌드 시스템 — build-logic (convention plugin) |
 | 6 | 버전 카탈로그 (gradle/libs.versions.toml) |
 | 7 | boilerplate-shared-event 모듈 (Published Language) |
 | 8 | 이벤트 발행 & 수신 (EventTranslator, @ApplicationModuleListener) |
@@ -457,3 +457,4 @@ Part 10 (Observability) + Part 11 (CI/CD) ←── Part 9 §6 (CI 통합)
 | **v0.1~v0.6** | **2026-04-08~10** | **(구) 이론(Part 1-3)/실무(Part 4-8)/운영(Part 9-10) 구조. 상세 이력 생략.** |
 | **v1.0** | **2026-04-11** | **전면 재작성. [1] 신 Part 1(프로젝트 아키텍처 표준) 신설 — 구 Part 1-3의 공통 규칙/규범 통합. [2] Part 2-5 순수 개념 분리: DDD/Hexagonal/Modulith/CQRS. [3] Modulith(Part 4)를 CQRS(Part 5) 앞에 배치. [4] 구 Part 5-10 → 신 Part 6-11로 +1 이동. [5] Part 10 Observability v0.1 placeholder 반영. [6] 정본 매핑 테이블을 신규 Part 번호로 전면 갱신. [7] 기술 스택에 Java 26 UUIDv7 네이티브 안내 추가 (프로젝트는 Java 25 유지). [8] 읽는 순서 다이어그램 재작성: 표준→개념→구현→도구→운영.** |
 | **v1.1** | **2026-04-12** | **실제 프로젝트 기준 전파 갱신. [1] 버전 테이블: Part 1 v1.2, Part 4 v4.2, Part 6 v1.4, Part 8 v1.1, Part 9 v1.2. [2] Part 1 상세: 17모듈 3BC → 8모듈 단일BC. [3] Part 4 상세: §4-6 신설 반영 (settings/linecorp/libs.versions.toml). [4] Part 9 상세: 5중 방어선, Lefthook/JaCoCo/Checkstyle/OpenRewrite 반영.** |
+| **v1.3** | **2026-05-07** | **Part 4 build-logic 전환 반영. [1] L112 Part 4 버전 셀 v4.2 → v4.4 (stale 일괄 정정). [2] L283 Part 4 절 헤더 v4.2 → v4.4. [3] L291 §5 TOC linecorp recipe → build-logic.** |

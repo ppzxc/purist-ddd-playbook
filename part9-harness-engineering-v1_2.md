@@ -426,8 +426,8 @@ class DddPatternTest {
 ArchUnit이 테스트 시점에 검증하는 것과 달리, Checkstyle은 `./gradlew checkstyleMain` 단계에서 네이밍/패턴 위반을 즉시 검출한다.
 
 ```kotlin
-// build.gradle.kts — configureByLabel("java") 내부
-apply(plugin = "checkstyle")
+// build-logic/conventions/src/main/kotlin/java-conventions.gradle.kts 내부
+plugins { checkstyle }
 configure<CheckstyleExtension> {
     toolVersion = versionCatalog.findVersion("com-puppycrawl-tools-checkstyle")
         .get().requiredVersion
@@ -445,8 +445,8 @@ configure<CheckstyleExtension> {
 **MUST**: 코드 포맷터는 **Google Java Format**을 사용한다.
 
 ```kotlin
-// build.gradle.kts — configureByLabel("java") 내부
-apply(plugin = "com.diffplug.spotless")
+// build-logic/conventions/src/main/kotlin/java-conventions.gradle.kts 내부
+plugins { alias(libs.plugins.com.diffplug.spotless) }
 configure<SpotlessExtension> {
     java {
         googleJavaFormat(
@@ -464,8 +464,8 @@ configure<SpotlessExtension> {
 OpenRewrite는 감지만 하는 게 아니라 **자동으로 수정**하는 코드 리팩토링 엔진이다.
 
 ```kotlin
-// build.gradle.kts — configureByLabel("java") 내부
-apply(plugin = "org.openrewrite.rewrite")
+// build-logic/conventions/src/main/kotlin/java-conventions.gradle.kts 내부
+plugins { alias(libs.plugins.org.openrewrite.rewrite) }
 configure<RewriteExtension> {
     configFile = rootProject.file("rewrite.yml")
     activeRecipe("io.github.ppzxc.boilerplate.CodeQuality")
@@ -490,10 +490,10 @@ dependencies {
 Error Prone은 Google의 Java 컴파일러 플러그인으로, 컴파일 시점에 잠재적 버그를 검출한다. NullAway는 Error Prone 위에 동작하는 null 안전성 검사기이다.
 
 ```kotlin
-// build.gradle.kts — configureByLabel("java") 내부
+// build-logic/conventions/src/main/kotlin/java-conventions.gradle.kts 내부
 dependencies {
-    errorprone(rootProject.libs.com.google.errorprone.core)
-    errorprone(rootProject.libs.com.uber.nullaway)
+    errorprone(libs.com.google.errorprone.core)
+    errorprone(libs.com.uber.nullaway)
 }
 tasks.withType<JavaCompile>().configureEach {
     options.errorprone.enabled.set(true)
@@ -535,7 +535,7 @@ configurations.all {
 JaCoCo는 테스트가 코드의 어느 부분을 실행했는지 측정한다. **양적 검증.**
 
 ```kotlin
-// build.gradle.kts — configureByLabel("java") 내부
+// build-logic/conventions/src/main/kotlin/java-conventions.gradle.kts 내부
 plugins {
     jacoco
     `jacoco-report-aggregation`
@@ -549,7 +549,7 @@ tasks.withType<Test> {
 `coverage-gate` 라벨로 domain/application 모듈에만 80% 임계치 적용:
 
 ```kotlin
-// build.gradle.kts — configureByLabel("coverage-gate")
+// build-logic/conventions/src/main/kotlin/coverage-gate-conventions.gradle.kts 내부
 tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.jacocoTestReport)
     violationRules {
@@ -809,3 +809,4 @@ jobs:
 | **v0.1** | **2026-04-10** | **계획 목차 확정. placeholder.** |
 | **v1.0** | **2026-04-11** | **초안. §1 4중 방어선. §2 테스트 하네스. §3 ArchUnit. §4 품질(Error Prone, Spotless Palantir). §5 PIT. §6 AI Eval. §7 CI 통합.** |
 | **v1.1** | **2026-04-11** | **실제 프로젝트(build.gradle.kts) 기준 갱신. [1] 4중→5중 방어선 (방어선 0: Lefthook 추가). [2] §2 Lefthook 신설 — pre-commit(Spotless+Checkstyle), pre-push(테스트+ArchUnit). [3] §5 품질 하네스 전면 교체 — Checkstyle 추가(maxErrors=0), Spotless Google Java Format으로 변경(Palantir→Google), OpenRewrite 추가(static-analysis+migrate-java+spring 3개 레시피), SpotBugs 제거. [4] §6 JaCoCo 80% LINE 게이트 추가 — PIT와 보완 관계(양+질), coverage-gate 라벨 기반 적용. [5] §8 CI 게이트에 Checkstyle/JaCoCo 반영.** |
+| **v1.2.1** | **2026-05-07** | **Part 4 build-logic 전환에 따른 inline 코드 주석 갱신 (§5/§6).** |
